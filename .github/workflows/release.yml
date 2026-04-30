@@ -1,0 +1,37 @@
+name: Optimize and Release Resource Pack
+
+on:
+  push:
+    branches:
+      - main  # Make sure your branch is named 'main' not 'master'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Needed to create the release
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # This makes your textures tiny and fixes JSON errors
+      - name: Run PackSquash
+        uses: ComunidadAylas/PackSquash-action@v4
+        with:
+          packsquash_version: latest
+          # This creates a file named 'pack.zip' automatically
+          artifact_name: pack.zip 
+
+      # This creates the "Latest" link for SHA1Runtime to find
+      - name: Release Latest Pack
+        uses: softprops/action-gh-release@v2
+        with:
+          files: pack.zip
+          tag_name: latest
+          name: Latest Server Pack
+          body: "Compressed and optimized by PackSquash."
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
